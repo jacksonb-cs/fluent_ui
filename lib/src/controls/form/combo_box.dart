@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:fluent_ui/src/controls/pickers/pickers.dart';
 import 'package:flutter/foundation.dart';
-
 import 'package:flutter/services.dart';
 
 part 'editable_combo_box.dart';
