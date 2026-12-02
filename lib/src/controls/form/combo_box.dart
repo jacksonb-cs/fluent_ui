@@ -1224,9 +1224,19 @@ class ComboBoxState<T> extends State<ComboBox<T>>
     }
 
     final displayIndex = _selectedIndex ?? placeholderIndex;
+    // Every item is laid out, so the control is as wide as its widest item.
+    // Sizing to the selected item alone would resize the control on every
+    // selection, and the button centers its content when a parent forces it
+    // wider, which would center a narrow selection and its chevron.
     final innerItems = displayIndex == null
         ? const SizedBox.shrink()
-        : _ContainerWithoutPadding(child: items[displayIndex]);
+        : _ContainerWithoutPadding(
+            child: IndexedStack(
+              index: displayIndex,
+              alignment: AlignmentDirectional.centerStart,
+              children: items,
+            ),
+          );
     final minimumControlHeight = math.max<double>(
       0,
       kComboBoxItemHeight -

@@ -623,4 +623,53 @@ void main() {
     expect(row.height, lessThanOrEqualTo(kComboBoxItemHeight));
     expect((row.center.dy - text.center.dy).abs(), lessThanOrEqualTo(1));
   });
+
+  group('closed control', () {
+    const items = [
+      ComboBoxItem<String>(value: 'short', child: Text('A')),
+      ComboBoxItem<String>(
+        value: 'long',
+        child: Text('A much longer option'),
+      ),
+    ];
+
+    Widget comboBox(String value) => ComboBox<String>(
+      value: value,
+      items: items,
+      onChanged: (_) {},
+    );
+
+    testWidgets('is as wide as its widest item whatever is selected', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrapApp(child: Center(child: comboBox('long'))));
+      final longWidth = tester.getSize(find.byType(ComboBox<String>)).width;
+
+      await tester.pumpWidget(
+        wrapApp(child: Center(child: comboBox('short'))),
+      );
+
+      expect(tester.getSize(find.byType(ComboBox<String>)).width, longWidth);
+    });
+
+    testWidgets('keeps a narrow selection at its start when sized by its '
+        'parent', (tester) async {
+      await tester.pumpWidget(wrapApp(child: Center(child: comboBox('long'))));
+      final longRect = tester.getRect(find.byType(ComboBox<String>));
+      final longTextLeft = tester.getTopLeft(find.text('A much longer option'));
+      final startInset = longTextLeft.dx - longRect.left;
+
+      await tester.pumpWidget(
+        wrapApp(
+          child: Center(
+            child: SizedBox(width: longRect.width, child: comboBox('short')),
+          ),
+        ),
+      );
+
+      final shortRect = tester.getRect(find.byType(ComboBox<String>));
+      final shortTextLeft = tester.getTopLeft(find.text('A'));
+      expect(shortTextLeft.dx - shortRect.left, startInset);
+    });
+  });
 }
