@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_test.dart';
@@ -119,5 +120,51 @@ void main() {
     );
 
     expect(find.byType(TextFormBox), findsOneWidget);
+  });
+
+  testWidgets('Tab moves focus past the open suggestions overlay', (
+    tester,
+  ) async {
+    final boxFocusNode = FocusNode();
+    final nextFocusNode = FocusNode();
+    addTearDown(boxFocusNode.dispose);
+    addTearDown(nextFocusNode.dispose);
+
+    await tester.pumpWidget(
+      wrapApp(
+        child: Column(
+          children: [
+            AutoSuggestBox<String>(
+              focusNode: boxFocusNode,
+              // The clear button would otherwise be the next stop.
+              clearButtonEnabled: false,
+              items: [
+                AutoSuggestBoxItem<String>(label: 'One', value: 'one'),
+                AutoSuggestBoxItem<String>(label: 'Two', value: 'two'),
+              ],
+            ),
+            TextBox(focusNode: nextFocusNode),
+          ],
+        ),
+      ),
+    );
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AutoSuggestBox<String>),
+        matching: find.byType(EditableText),
+      ),
+      'o',
+    );
+    await tester.pumpAndSettle();
+    expect(boxFocusNode.hasFocus, isTrue);
+    expect(find.text('One'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+
+    expect(nextFocusNode.hasFocus, isTrue);
+    expect(boxFocusNode.hasFocus, isFalse);
+    expect(find.text('One'), findsNothing);
   });
 }

@@ -740,7 +740,11 @@ class AutoSuggestBoxState<T> extends State<AutoSuggestBox<T>> {
       child = DisableAcrylic(child: child);
     }
 
-    return child;
+    // The text box drives the suggestions with the arrow keys, so Tab must move
+    // past them. Otherwise focus enters a suggestion, the text box loses focus
+    // and dismisses the overlay, and focus returns to the text box, which shows
+    // the overlay again.
+    return ExcludeFocusTraversal(child: child);
   }
 
   /// Dismisses the suggestions overlay.
